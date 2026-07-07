@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+ <title>抖·视 双平台数据周报</title>
+ <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+ <style>
+ * {
+ margin: 0;
+ padding: 0;
+ box-sizing: border-box;
+ }
+
+ body {
+ background: #0b0c14;
+ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+ color: #ffffff;
+ display: flex;
+ justify-content: center;
+ padding: 20px;
+ }
+
+ .container {
+ width: 100%;
+ max-width: 700px;
+ background: rgba(18, 20, 30, 0.9);
+ backdrop-filter: blur(10px);
+ border-radius: 28px;
+ padding: 24px 20px 30px;
+ box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+ border: 1px solid rgba(255, 255, 255, 0.08);
+ }
+
+ .header {
+ display: flex;
+ justify-content: space-between;
+ align-items: flex-end;
+ margin-bottom: 20px;
+ flex-wrap: wrap;
+ gap: 10px;
+ }
+
+ .title {
+ font-size: 1.8rem;
+ font-weight: 700;
+ background: linear-gradient(135deg, #ff2a6d, #07c160);
+ -webkit-background-clip: text;
+ -webkit-text-fill-color: transparent;
+ background-clip: text;
+ }
+
+ .week-tag {
+ background: #232538;
+ padding: 6px 16px;
+ border-radius: 30px;
+ font-size: 0.85rem;
+ color: #b0b3c7;
+ font-weight: 500;
+ white-space: nowrap;
+ }
+
+ .tabs {
+ display: flex;
+ gap: 10px;
+ margin-bottom: 24px;
+ background: #151724;
+ border-radius: 16px;
+ padding: 6px;
+ width: fit-content;
+ }
+
+ .tab {
+ padding: 10px 28px;
+ border-radius: 12px;
+ font-weight: 600;
+ font-size: 0.95rem;
+ cursor: pointer;
+ transition: all 0.2s;
+ color: #7e8299;
+ background: transparent;
+ border: none;
+ }
+
+ .tab.active {
+ background: #ff2a6d;
+ color: #fff;
+ box-shadow: 0 6px 14px rgba(255, 42, 109, 0.4);
+ }
+
+ .tab.video-active {
+ background: #07c160;
+ color: #fff;
+ box-shadow: 0 6px 14px rgba(7, 193, 96, 0.4);
+ }
+
+ .cards {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+ gap: 14px;
+ margin-bottom: 24px;
+ }
+
+ .card {
+ background: #1c1e2e;
+ border-radius: 20px;
+ padding: 18px 14px;
+ backdrop-filter: blur(4px);
+ border: 1px solid rgba(255, 255, 255, 0.05);
+ transition: transform 0.2s;
+ }
+
+ .card:hover {
+ transform: translateY(-3px);
+ }
+
+ .card-label {
+ font-size: 0.8rem;
+ color: #8a8fad;
+ margin-bottom: 8px;
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ }
+
+ .card-value {
+ font-size: 1.8rem;
+ font-weight: 700;
+ letter-spacing: -0.5px;
+ margin-bottom: 6px;
+ }
+
+ .card-trend {
+ font-size: 0.8rem;
+ display: flex;
+ align-items: center;
+ gap: 4px;
+ font-weight: 500;
+ }
+
+ .trend-up {
+ color: #07c160;
+ }
+
+ .trend-down {
+ color: #ff4d6d;
+ }
+
+ .chart-container {
+ background: #1c1e2e;
+ border-radius: 20px;
+ padding: 16px 10px;
+ margin-bottom: 24px;
+ border: 1px solid rgba(255, 255, 255, 0.05);
+ }
+
+ .chart-title {
+ font-size: 0.9rem;
+ color: #b0b3c7;
+ margin-left: 8px;
+ margin-bottom: 10px;
+ font-weight: 500;
+ }
+
+ .hot-list {
+ display: flex;
+ flex-direction: column;
+ gap: 14px;
+ }
+
+ .hot-item {
+ display: flex;
+ align-items: center;
+ gap: 14px;
+ background: #1c1e2e;
+ border-radius: 16px;
+ padding: 12px 14px;
+ border: 1px solid rgba(255, 255, 255, 0.05);
+ }
+
+ .cover {
+ width: 56px;
+ height: 56px;
+ border-radius: 12px;
+ background: linear-gradient(145deg, #2a2d3d, #12131f);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 1.4rem;
+ color: #ffffff50;
+ flex-shrink: 0;
+ }
+
+ .hot-info {
+ flex: 1;
+ }
+
+ .hot-title {
+ font-weight: 600;
+ font-size: 0.95rem;
+ margin-bottom: 4px;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ max-width: 200px;
+ }
+
+ .hot-meta {
+ font-size: 0.8rem;
+ color: #8a8fad;
+ display: flex;
+ gap: 10px;
+ }
+
+ .hot-play {
+ font-weight: 600;
+ color: #e0e2f0;
+ }
+
+ hr {
+ border: 0.5px solid #2a2d3f;
+ margin: 18px 0;
+ }
+
+ .footer {
+ font-size: 0.75rem;
+ color: #5b5f77;
+ text-align: center;
+ margin-top: 10px;
+ }
+
+ @media (max-width: 480px) {
+ .card-value {
+ font-size: 1.4rem;
+ }
+ }
+ </style>
+</head>
+<body>
+ <div class="container">
+ <div class="header">
+ <div class="title">📊 双平台周报</div>
+ <div class="week-tag">📅 本周 2026.06.30 - 07.06</div>
+ </div>
+
+ <!-- 平台切换标签 -->
+ <div class="tabs" id="tabGroup">
+ <button class="tab active" id="tabDouyin">🎵 抖音</button>
+ <button class="tab" id="tabVideo">📱 视频号</button>
+ </div>
+
+ <!-- 动态数据卡片区 -->
+ <div class="cards" id="cardArea"></div>
+
+ <!-- 趋势图 -->
+ <div class="chart-container">
+ <div class="chart-title" id="chartTitle">每日新增粉丝趋势</div>
+ <canvas id="trendChart" height="180"></canvas>
+ </div>
+
+ <!-- 热门作品 -->
+ <div style="font-weight:600; margin-bottom:12px; font-size:1rem;">🔥 本周热门作品</div>
+ <div class="hot-list" id="hotArea"></div>
+
+ <hr>
+ <div class="footer">数据更新时间：2026-07-07 09:30 · 环比基于上周</div>
+ </div>
+
+ <script>
+ // ---------- 模拟数据（请替换为你自己的真实数据）----------
+ const mockData = {
+ douyin: {
+ platformName: '抖音',
+ color: '#ff2a6d',
+ totalFans: '125.3w',
+ newFans: '1.2w',
+ fansTrend: 5.3, // 正数为上升百分比
+ plays: '580.2w',
+ playsTrend: 12.1,
+ interactions: '45.6w',
+ interTrend: 8.7,
+ publishCount: 7,
+ publishTrend: 16.7,
+ dailyNewFans: [1500, 1800, 2100, 1900, 2300, 1700, 1200],
+ hotVideos: [
+ { title: '沉浸式回家vlog｜下班后的治愈时刻', plays: '89.2w', likes: '4.3w' },
+ { title: '3个提升表达力的神级技巧', plays: '76.5w', likes: '3.8w' },
+ { title: '打工人早餐合集·一周不重样', plays: '62.1w', likes: '2.9w' }
+ ]
+ },
+ shipin: {
+ platformName: '视频号',
+ color: '#07c160',
+ totalFans: '68.7w',
+ newFans: '0.8w',
+ fansTrend: 3.2,
+ plays: '320.5w',
+ playsTrend: 6.8,
+ interactions: '28.3w',
+ interTrend: 2.5,
+ publishCount: 5,
+ publishTrend: -10.0,
+ dailyNewFans: [1000, 1200, 900, 1100, 1300, 950, 800],
+ hotVideos: [
+ { title: '中年转型｜从大厂到自由职业', plays: '52.3w', likes: '1.8w' },
+ { title: '读书分享《认知觉醒》精华', plays: '41.0w', likes: '2.1w' },
+ { title: '30+职场人如何保持竞争力', plays: '35.6w', likes: '1.5w' }
+ ]
+ }
+ };
+
+ let currentPlatform = 'douyin';
+ let chartInstance = null;
+
+ // DOM元素
+ const tabDouyin = document.getElementById('tabDouyin');
+ const tabVideo = document.getElementById('tabVideo');
+ const cardArea = document.getElementById('cardArea');
+ const chartTitle = document.getElementById('chartTitle');
+ const hotArea = document.getElementById('hotArea');
+ const ctx = document.getElementById('trendChart').getContext('2d');
+
+ // 渲染卡片
+ function renderCards(platform) {
+ const d = mockData[platform];
+ const trendIcon = (val) => val >= 0 ? '↑' : '↓';
+ const trendClass = (val) => val >= 0 ? 'trend-up' : 'trend-down';
+ const color = d.color;
+
+ const cardsHTML = `
+ <div class="card">
+ <div class="card-label"><span style="color:${color}">👥</span> 总粉丝</div>
+ <div class="card-value">${d.totalFans}</div>
+ <div class="card-trend ${trendClass(d.fansTrend)}">${trendIcon(d.fansTrend)} 新增 ${d.newFans} · 环比 ${Math.abs(d.fansTrend)}%</div>
+ </div>
+ <div class="card">
+ <div class="card-label"><span style="color:${color}">▶️</span> 播放量</div>
+ <div class="card-value">${d.plays}</div>
+ <div class="card-trend ${trendClass(d.playsTrend)}">${trendIcon(d.playsTrend)} 环比 ${Math.abs(d.playsTrend)}%</div>
+ </div>
+ <div class="card">
+ <div class="card-label"><span style="color:${color}">❤️</span> 互动量</div>
+ <div class="card-value">${d.interactions}</div>
+ <div class="card-trend ${trendClass(d.interTrend)}">${trendIcon(d.interTrend)} 环比 ${Math.abs(d.interTrend)}%</div>
+ </div>
+ <div class="card">
+ <div class="card-label"><span style="color:${color}">📤</span> 发布作品</div>
+ <div class="card-value">${d.publishCount} <span style="font-size:1rem;">个</span></div>
+ <div class="card-trend ${trendClass(d.publishTrend)}">${trendIcon(d.publishTrend)} 环比 ${Math.abs(d.publishTrend)}%</div>
+ </div>
+ `;
+ cardArea.innerHTML = cardsHTML;
+ }
+
+ // 渲染图表 (每日新增粉丝)
+ function renderChart(platform) {
+ if (chartInstance) {
+ chartInstance.destroy();
+ }
+ const d = mockData[platform];
+ const days = ['周二','周三','周四','周五','周六','周日','周一']; // 示意本周
+ chartTitle.innerText = `📈 ${d.platformName} · 每日新增粉丝趋势`;
+
+ chartInstance = new Chart(ctx, {
+ type: 'line',
+ data: {
+ labels: days,
+ datasets: [{
+ label: '新增粉丝',
+ data: d.dailyNewFans,
+ borderColor: d.color,
+ backgroundColor: d.color + '20',
+ borderWidth: 2.5,
+ pointBackgroundColor: d.color,
+ pointRadius: 4,
+ pointHoverRadius: 6,
+ tension: 0.3,
+ fill: true
+ }]
+ },
+ options: {
+ responsive: true,
+ maintainAspectRatio: true,
+ plugins: {
+ legend: { display: false },
+ tooltip: {
+ backgroundColor: '#232538',
+ titleColor: '#fff',
+ bodyColor: '#fff'
+ }
+ },
+ scales: {
+ y: {
+ beginAtZero: false,
+ grid: { color: '#2a2d3f' },
+ ticks: { color: '#8a8fad', callback: (v) => v >= 1000 ? (v/1000).toFixed(1)+'k' : v }
+ },
+ x: {
+ grid: { display: false },
+ ticks: { color: '#8a8fad' }
+ }
+ }
+ }
+ });
+ }
+
+ // 渲染热门作品
+ function renderHot(platform) {
+ const d = mockData[platform];
+ let html = '';
+ d.hotVideos.forEach((vid, idx) => {
+ html += `
+ <div class="hot-item">
+ <div class="cover">🎬</div>
+ <div class="hot-info">
+ <div class="hot-title">${vid.title}</div>
+ <div class="hot-meta">
+ <span class="hot-play">▶ ${vid.plays}</span>
+ <span>❤️ ${vid.likes}</span>
+ </div>
+ </div>
+ <span style="color:#5b5f77; font-weight:700;">#${idx+1}</span>
+ </div>
+ `;
+ });
+ hotArea.innerHTML = html;
+ }
+
+ // 切换平台
+ function switchTab(platform) {
+ currentPlatform = platform;
+ if (platform === 'douyin') {
+ tabDouyin.className = 'tab active';
+ tabVideo.className = 'tab';
+ } else {
+ tabVideo.className = 'tab video-active';
+ tabDouyin.className = 'tab';
+ }
+ renderCards(platform);
+ renderChart(platform);
+ renderHot(platform);
+ }
+
+ // 事件绑定
+ tabDouyin.addEventListener('click', () => switchTab('douyin'));
+ tabVideo.addEventListener('click', () => switchTab('shipin'));
+
+ // 初始加载
+ switchTab('douyin');
+ </script>
+</body>
+</html>
